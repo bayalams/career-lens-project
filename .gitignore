@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Credentials and private data
+.env
+.env.*
+!.env.example
+private/
+data/
+cv/
+resumes/
+*.sqlite
+*.sqlite3
+*.db
+
+# macOS and local editor settings
+.DS_Store
+.vscode/
