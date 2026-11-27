@@ -7,7 +7,10 @@ name = "careerlens-jobs"
 version = "0.0.1"
 description = "CareerLens job ingestion and processing service"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "python-dotenv>=1.0",
+    "requests>=2.32",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
