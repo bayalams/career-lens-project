@@ -1,29 +1,55 @@
 # CareerLens
 
-A local-first job search platform for discovering early-career data, AI, engineering and analytics opportunities across Europe, including public institutions and nonprofit organisations.
+CareerLens is a local-first job search intelligence platform designed to help users discover relevant early-career opportunities across Europe in data science, artificial intelligence, data engineering and analytics.
 
-## Current milestone: V0.1
+The project aims to centralize vacancy discovery, reduce repetitive searches and support more informed application decisions. It is being developed incrementally, with an emphasis on maintainability, data quality and privacy.
 
-Explore the Greenhouse Job Board API and inspect the raw vacancy data. Ingestion and processing will initially live together in the job service. No live connector, database, or ranking engine has been implemented yet.
+## Current status
 
-## Development
+**V0.1 — Project foundation and ingestion exploration**
+a
+The initial Python package and testing setup are in place. The first development milestone focuses on retrieving and inspecting structured vacancy data before implementing normalization, validation and persistent storage.
 
-From the repository root, on macOS:
+No live ingestion connector, database or recommendation engine has been implemented yet.
+
+## Architecture
+
+CareerLens adopts a microservices architecture as its target design, introducing services progressively as functionality is developed.
+
+The first service, the Job Service, will be responsible for vacancy ingestion and processing. PostgreSQL will be introduced for persistent storage and will run locally using Docker.
+
+## Technology stack
+
+| Technology | Purpose | Status |
+| --- | --- | --- |
+| Python 3.10+ | Application development | In use |
+| pytest | Automated testing | In use |
+| PostgreSQL | Persistent storage | Planned |
+| Docker | Containerization | Planned |
+
+## Getting started
+
+From the repository root, run:
 
 ```bash
 cd services/job_service
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
+```
+
+Run the initial smoke test:
+
+```bash
 python -m pytest
 ```
 
-Python 3.10 or newer is required by this starter configuration. The single smoke test checks that the package is importable; it does not test job ingestion.
+The smoke test verifies that the Python package can be imported. It does not test ingestion or database connectivity.
 
-## Architecture
+## Data privacy
 
-The project will evolve towards microservices, one service at a time. Python, PostgreSQL and Docker are agreed choices. PostgreSQL and Docker will be configured when persistence is introduced. See `docs/decisions/001-architecture.md`.
+This repository contains only reusable code, generic technical documentation and synthetic test fixtures, where applicable. External integrations, provider identities, endpoints, collected vacancy data, credentials and personal information are kept outside version control.
 
-## Privacy
+## Development approach
 
-Do not commit real CVs, candidate profiles, job application records, credentials, or raw downloaded data. Use synthetic examples in public documentation and tests. The `.gitignore` is a safeguard, not a substitute for reviewing staged files.
+New components are introduced incrementally, with technical decisions documented and functionality tested before progressing to the next milestone.

@@ -1,10 +1,16 @@
-# Job service
+## Job Service
 
-V0.1: explore the Greenhouse Job Board API. The service will own vacancy ingestion and processing. Its database schema, API interface, and dependencies will be decided as the implementation develops.
+The Job Service is responsible for collecting, processing and managing job postings within CareerLens.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-python -m pytest
-```
+## Responsibilities
+
+* Data ingestion from external sources.
+* Data cleaning, normalization and validation.
+* Duplicate detection.
+* Persistent storage in PostgreSQL.
+
+## Current Status
+
+**V0.1 — In development**
+
+Initial package structure and testing environment established. Ingestion and processing functionality will be implemented incrementally.

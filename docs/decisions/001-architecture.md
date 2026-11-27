@@ -8,7 +8,7 @@ CareerLens is initially a local, single-user portfolio project. It should be use
 
 ## Decision
 
-Use a microservices architecture as the target direction. Start with one job service containing ingestion and processing. Use Python and introduce PostgreSQL running in Docker when persistent storage is needed. Greenhouse is the first source to explore.
+Use a microservices architecture as the target direction. Start with one job service containing ingestion and processing. Use Python and introduce PostgreSQL running in Docker when persistent storage is needed. 
 
 ## Trade-offs
 
