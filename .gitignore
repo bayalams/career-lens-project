@@ -1,29 +1,60 @@
 # Python
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
 *.egg-info/
 build/
 dist/
 
-# Credentials and private data
+# Virtual environments
+.venv/
+venv/
+
+# Testing and development caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables and credentials
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+secrets/
+
+# Private integrations and documentation
 private/
-data/
+connectors_private/
+sources.csv
+PROJECT_SPEC.md
+candidate_profile.yaml
 cv/
 resumes/
-*.sqlite
-*.sqlite3
-*.db
 
-# macOS and local editor settings
-.DS_Store
+# Collected and generated data
+data/
+raw/
+processed/
+exports/
+logs/
+*.log
+*.parquet
+
+# PostgreSQL data and backups
+pgdata/
+backups/
+*.dump
+*.backup
+*.sql.gz
+
+# Docker local configuration
+compose.override.yaml
+docker-compose.override.yml
+
+# VS Code
 .vscode/
+
+# macOS
+.DS_Store
