@@ -11,9 +11,7 @@ def main():
     
     connector = RadarEmpregoConnector(api_key)
 
-    data = connector.fetch_jobs(limit=20, offset=0)
-
-    jobs = data["jobs"]
+    jobs = connector.fetch_batch(max_pages=3, limit=20) 
 
     inserted_count = insert_raw_jobs(
         source="radar_emprego",
