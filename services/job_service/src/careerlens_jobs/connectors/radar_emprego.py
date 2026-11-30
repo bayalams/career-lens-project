@@ -29,4 +29,27 @@ class RadarEmpregoConnector:
         response.raise_for_status()
 
         return response.json()
-    
+
+    def fetch_batch(self, max_pages: int = 10, limit: int = 20) -> list[dict]:
+
+        all_jobs = []
+        offset = 0
+
+        for _ in range(max_pages):
+            data = self.fetch_jobs(
+                limit=limit,
+                offset=offset
+            )
+
+            jobs = data["jobs"]
+
+
+            all_jobs.extend(jobs)
+
+            if not jobs or not data["next"]:
+                break
+
+            offset += data["limit"]
+
+        return all_jobs
+        
