@@ -18,7 +18,7 @@ def insert_raw_jobs(source: str, jobs: list[dict]) -> int:
     ]
 
     with get_connection() as conn:
-        with conn.cursos() as cursor:
+        with conn.cursor() as cursor:
             cursor.executemany(query, records)
 
     return len(records)
