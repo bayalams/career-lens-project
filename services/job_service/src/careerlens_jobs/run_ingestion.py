@@ -13,13 +13,14 @@ def main():
 
     jobs = connector.fetch_batch(max_pages=3, limit=20) 
 
-    inserted_count = insert_raw_jobs(
+    result = insert_raw_jobs(
         source="radar_emprego",
         jobs=jobs
     )
 
-    print(f"jobs retrieved: {len(jobs)}")
-    print(f"jobs inserted: {inserted_count}")
+    print(f"jobs retrieved: {result.retrieved}")
+    print(f"jobs inserted: {result.inserted}")
+    print(f"jobs skipped: {result.skipped}")
 
 if __name__ == "__main__":
     main()
