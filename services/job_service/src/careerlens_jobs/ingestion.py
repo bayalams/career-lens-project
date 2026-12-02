@@ -31,8 +31,8 @@ def insert_raw_jobs(source: str, jobs: list[dict]) -> IngestionResult:
     ]
     external_ids = list({ext_id for ext_id, _, _ in prepared})
 
-    lastest_hashes_query = """"
-        WITH rankes AS (
+    lastest_hashes_query = """
+        WITH ranked AS (
             SELECT
                 external_id,
                 payload_hash,
