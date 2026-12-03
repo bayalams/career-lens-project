@@ -19,7 +19,7 @@ def _extract_external_id(job: dict) -> str:
         raise ValueError("Job payload must contain a non-empty 'id' field.")
     return str(raw_id)
 
-def insert_raw_jobs(source: str, jobs: list[dict]) -> IngestionResult:
+def insert_raw_jobs(source: str, jobs: list[dict], run_id: int | None = None) -> IngestionResult:
     """Insert new or changed job payloads into bronze.jobs_raw."""
     if not jobs:
         return IngestionResult(retrieved=0, inserted=0, skipped=0)
@@ -54,9 +54,10 @@ def insert_raw_jobs(source: str, jobs: list[dict]) -> IngestionResult:
         source,
         external_id,
         payload,
-        payload_hash
+        payload_hash,
+        run_id
         )
-        VALUES (%s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s)
     """
 
     with get_connection() as conn:
@@ -75,7 +76,7 @@ def insert_raw_jobs(source: str, jobs: list[dict]) -> IngestionResult:
                     continue
 
                 records_to_insert.append(
-                    (source, ext_id, Jsonb(job), payload_hash)
+                    (source, ext_id, Jsonb(job), payload_hash, run_id)
                 )
                 lastest_hashes[ext_id] = payload_hash
 
