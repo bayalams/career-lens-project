@@ -7,10 +7,9 @@ class RadarEmpregoConnector:
             raise ValueError("Missing API key")
 
         self.base_url = "https://radaremprego.pt/api/v1/jobs"
-
-        self.headers = {
-            "Authorization": f"Bearer {api_key}"
-        }
+        self.requests_made = 0
+        self.session = requests.Session()
+        self.session.headers.update({"Authorization": f"Bearer {api_key}"})
 
     def fetch_jobs(self, limit: int = 20, offset: int = 0) -> dict:
 
@@ -19,13 +18,12 @@ class RadarEmpregoConnector:
             "offset": offset
         }
 
-        response = requests.get(
+        self.requests_made += 1
+        response = self.session.get(
             self.base_url,
-            headers=self.headers,
             params=params,
-            timeout=30
+            timeout=30,
         )
-
         response.raise_for_status()
 
         return response.json()
@@ -38,12 +36,10 @@ class RadarEmpregoConnector:
         for _ in range(max_pages):
             data = self.fetch_jobs(
                 limit=limit,
-                offset=offset
+                offset=offset,
             )
 
             jobs = data["jobs"]
-
-
             all_jobs.extend(jobs)
 
             if not jobs or not data["next"]:
@@ -52,4 +48,3 @@ class RadarEmpregoConnector:
             offset += data["limit"]
 
         return all_jobs
-        
