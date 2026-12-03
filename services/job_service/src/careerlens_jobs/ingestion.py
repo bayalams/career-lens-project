@@ -15,7 +15,7 @@ class IngestionResult:
 
 def _extract_external_id(job: dict) -> str:
     raw_id = job.get("id")
-    if raw_id is None or not str(raw_id). strip():
+    if raw_id is None or not str(raw_id).strip():
         raise ValueError("Job payload must contain a non-empty 'id' field.")
     return str(raw_id)
 
