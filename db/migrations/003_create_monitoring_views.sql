@@ -1,26 +1,25 @@
-CREATE OR REPLACE VIEW monitoring.v_ingestions_run_stats AS SELECT
-    is AS run_id,
+CREATE OR REPLACE VIEW monitoring.v_ingestion_run_stats AS
+SELECT
+    id AS run_id,
     source,
     status,
     started_at,
     finished_at,
-    ROUND(EXTRACT(EPOCH FROM)finished_at - started_at))::numeric, 2)
-AS duration_seconds,
+    ROUND(EXTRACT(EPOCH FROM (finished_at - started_at))::numeric, 2) AS duration_seconds,
     requests_made,
     records_retrieved,
     records_inserted,
     records_skipped,
-    CASE 
+    CASE
         WHEN records_retrieved > 0
-            THEN ROUND((records_skipped::numeric / records_retrieved))
-* 100, 1)
+            THEN ROUND((records_skipped::numeric / records_retrieved) * 100, 1)
         ELSE 0
     END AS skip_rate_pct,
     error_message
 FROM monitoring.ingestion_runs;
 
 CREATE OR REPLACE VIEW monitoring.v_source_daily_usage AS
-SELECT 
+SELECT
     source,
     (started_at AT TIME ZONE 'UTC')::date AS day_utc,
     COUNT(*) AS total_runs,
