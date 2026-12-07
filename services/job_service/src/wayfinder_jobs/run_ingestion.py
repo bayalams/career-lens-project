@@ -16,7 +16,7 @@ from wayfinder_jobs.monitoring import (
 
 SOURCE_NAME = "radar_emprego"
 DAILY_REQUEST_LIMIT = 100
-DEFAULT_MAX_PAGES = 3
+DEFAULT_MAX_PAGES = 10
 PAGE_LIMIT = 20
 
 logger = logging.getLogger(__name__)
