@@ -1,6 +1,6 @@
 ## Job Service
 
-The Job Service is responsible for collecting, processing and managing job postings within CareerLens.
+The Job Service is responsible for collecting, processing and managing job postings within Wayfinder.
 
 ## Responsibilities
 

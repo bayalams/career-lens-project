@@ -1,6 +1,6 @@
-# CareerLens
+# Wayfinder
 
-CareerLens is a local-first job search intelligence platform designed to help users discover relevant early-career opportunities across Europe in data science, artificial intelligence, data engineering and analytics.
+Wayfinder is a local-first job search intelligence platform designed to help users discover relevant early-career opportunities across Europe in data science, artificial intelligence, data engineering and analytics.
 
 The project aims to centralize vacancy discovery, reduce repetitive searches and support more informed application decisions. It is being developed incrementally, with an emphasis on maintainability, data quality and privacy.
 
@@ -14,7 +14,7 @@ No live ingestion connector, database or recommendation engine has been implemen
 
 ## Architecture
 
-CareerLens adopts a microservices architecture as its target design, introducing services progressively as functionality is developed.
+Wayfinder adopts a microservices architecture as its target design, introducing services progressively as functionality is developed.
 
 The first service, the Job Service, will be responsible for vacancy ingestion and processing. PostgreSQL will be introduced for persistent storage and will run locally using Docker.
 

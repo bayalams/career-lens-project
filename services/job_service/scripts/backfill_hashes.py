@@ -1,5 +1,5 @@
-from careerlens_jobs.database import get_connection
-from careerlens_jobs.hashing import calculate_payload_hash
+from wayfinder_jobs.database import get_connection
+from wayfinder_jobs.hashing import calculate_payload_hash
 
 
 def main():

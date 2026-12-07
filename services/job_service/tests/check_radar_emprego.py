@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from careerlens_jobs.connectors.radar_emprego import RadarEmpregoConnector
+from wayfinder_jobs.connectors.radar_emprego import RadarEmpregoConnector
 from pathlib import Path
 from pprint import pprint
 

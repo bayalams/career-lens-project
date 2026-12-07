@@ -1,4 +1,4 @@
 def test_package_imports():
-    import careerlens_jobs
+    import wayfinder_jobs
 
-    assert careerlens_jobs.__name__ == "careerlens_jobs"
+    assert wayfinder_jobs.__name__ == "wayfinder_jobs"

@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "careerlens-jobs"
+name = "wayfinder-jobs"
 version = "0.0.1"
-description = "CareerLens job ingestion and processing service"
+description = "Wayfinder job ingestion and processing service"
 requires-python = ">=3.10"
 dependencies = [
     "python-dotenv>=1.0",

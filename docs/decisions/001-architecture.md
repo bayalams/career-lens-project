@@ -4,7 +4,7 @@ Status: Accepted (architecture direction); implementation details remain open.
 
 ## Context
 
-CareerLens is initially a local, single-user portfolio project. It should be useful early and grow incrementally, without building all services at once.
+Wayfinder is initially a local, single-user portfolio project. It should be useful early and grow incrementally, without building all services at once.
 
 ## Decision
 

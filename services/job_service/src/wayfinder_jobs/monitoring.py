@@ -1,4 +1,4 @@
-from careerlens_jobs.database import get_connection
+from wayfinder_jobs.database import get_connection
 
 
 def get_requests_used_today(source: str) -> int:

@@ -1,10 +1,10 @@
 import pytest
 import requests
 
-from careerlens_jobs.connectors.radar_emprego import RadarEmpregoConnector
-from careerlens_jobs.database import get_connection
-from careerlens_jobs.ingestion import insert_raw_jobs
-from careerlens_jobs.monitoring import (
+from wayfinder_jobs.connectors.radar_emprego import RadarEmpregoConnector
+from wayfinder_jobs.database import get_connection
+from wayfinder_jobs.ingestion import insert_raw_jobs
+from wayfinder_jobs.monitoring import (
     calculate_allowed_pages,
     finish_ingestion_run,
     get_requests_used_today,

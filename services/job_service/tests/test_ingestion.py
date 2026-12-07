@@ -1,9 +1,9 @@
 import psycopg
 import pytest
 
-from careerlens_jobs.database import get_connection
-from careerlens_jobs.hashing import calculate_payload_hash
-from careerlens_jobs.ingestion import IngestionResult, insert_raw_jobs
+from wayfinder_jobs.database import get_connection
+from wayfinder_jobs.hashing import calculate_payload_hash
+from wayfinder_jobs.ingestion import IngestionResult, insert_raw_jobs
 
 TEST_SOURCE = "__test_ingestion__"
 
@@ -123,7 +123,7 @@ def test_rolls_back_entire_batch_on_db_error(clean_test_source, monkeypatch):
             return "invalid-hash"
         return calculate_payload_hash(payload)
 
-    monkeypatch.setattr("careerlens_jobs.ingestion.calculate_payload_hash", fake_hash)
+    monkeypatch.setattr("wayfinder_jobs.ingestion.calculate_payload_hash", fake_hash)
 
     with pytest.raises(psycopg.errors.CheckViolation):
         insert_raw_jobs(source=TEST_SOURCE, jobs=[job_1, job_2])

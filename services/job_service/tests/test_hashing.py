@@ -1,4 +1,4 @@
-from careerlens_jobs.hashing import calculate_payload_hash
+from wayfinder_jobs.hashing import calculate_payload_hash
 
 
 def test_identical_payloads():
