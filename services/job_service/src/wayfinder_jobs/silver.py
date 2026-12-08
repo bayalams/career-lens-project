@@ -49,6 +49,13 @@ def _parse_decimal(value: object) -> Decimal | None:
     return amount if amount >= 0 else None
 
 
+def _normalize_work_mode(raw_value: object) -> str:
+    mode = (_clean_str(raw_value) or "unknown").lower()
+    if mode == "full":
+        return "remote"
+    return mode if mode in VALID_WORK_MODES else "unknown"
+
+
 def normalize_radar_emprego_job(payload: dict) -> dict:
     """Transform a raw radar_emprego JSONB payload into silver.jobs fields."""
     title = _clean_str(payload.get("title"))
@@ -59,9 +66,6 @@ def normalize_radar_emprego_job(payload: dict) -> dict:
     area = payload.get("area") if isinstance(payload.get("area"), dict) else {}
     isco = payload.get("isco") if isinstance(payload.get("isco"), dict) else {}
     salary = payload.get("salary") if isinstance(payload.get("salary"), dict) else {}
-
-    raw_mode = (_clean_str(payload.get("remote")) or "unknown").lower()
-    work_mode = raw_mode if raw_mode in VALID_WORK_MODES else "unknown"
 
     salary_min = _parse_decimal(salary.get("gross_monthly_min"))
     salary_max = _parse_decimal(salary.get("gross_monthly_max"))
@@ -86,9 +90,12 @@ def normalize_radar_emprego_job(payload: dict) -> dict:
         "profession": _clean_str(payload.get("profession")),
         "isco_code": _clean_str(isco.get("code")),
         "isco_label": _clean_str(isco.get("label")),
+        "country_code": "PT",
         "locations": _clean_str_list(payload.get("concelhos")),
-        "work_mode": work_mode,
+        "work_mode": _normalize_work_mode(payload.get("remote")),
         "schedule": _clean_str_list(payload.get("schedule")),
+        "skills": [],
+        "experience_level": None,
         "summary": _clean_str(payload.get("summary")),
         "url": _clean_str(payload.get("url")),
         "is_active": is_active,
@@ -103,8 +110,74 @@ def normalize_radar_emprego_job(payload: dict) -> dict:
     }
 
 
+def normalize_okemprego_job(payload: dict) -> dict:
+    """Transform a raw okemprego JSONB payload into silver.jobs fields."""
+    title = _clean_str(payload.get("title"))
+    if not title:
+        raise ValueError("Job payload is missing a non-empty 'title' field.")
+
+    salary = payload.get("salary") if isinstance(payload.get("salary"), dict) else {}
+    location = payload.get("location") if isinstance(payload.get("location"), dict) else {}
+    municipality = (
+        location.get("municipality")
+        if isinstance(location.get("municipality"), dict)
+        else {}
+    )
+
+    city = (
+        _clean_str(municipality.get("name"))
+        or _clean_str(payload.get("city"))
+        or _clean_str(payload.get("region"))
+    )
+    locations = [city] if city else []
+
+    hours_type = _clean_str(payload.get("hoursType"))
+    schedule = [hours_type] if hours_type else []
+
+    salary_min = _parse_decimal(salary.get("min"))
+    salary_max = _parse_decimal(salary.get("max"))
+    if salary_min is not None and salary_max is not None and salary_max < salary_min:
+        salary_min, salary_max = salary_max, salary_min
+
+    has_salary = salary_min is not None or salary_max is not None
+    raw_country = _clean_str(payload.get("country"))
+    raw_exp = _clean_str(payload.get("experienceLevel"))
+    raw_currency = _clean_str(salary.get("currency"))
+    raw_period = _clean_str(salary.get("period"))
+
+    return {
+        "title": title,
+        "company_name": _clean_str(payload.get("company")),
+        "company_external_id": None,
+        "company_kind": None,
+        "area_code": _clean_str(payload.get("category")),
+        "area_label": _clean_str(payload.get("industry")),
+        "profession": None,
+        "isco_code": None,
+        "isco_label": None,
+        "country_code": raw_country.upper() if raw_country else None,
+        "locations": locations,
+        "work_mode": _normalize_work_mode(payload.get("remote")),
+        "schedule": schedule,
+        "skills": _clean_str_list(payload.get("skills")),
+        "experience_level": raw_exp.lower() if raw_exp else None,
+        "summary": _clean_str(payload.get("description")),
+        "url": _clean_str(payload.get("url")),
+        "is_active": True,
+        "salary_min": salary_min,
+        "salary_max": salary_max,
+        "salary_currency": raw_currency.upper() if (has_salary and raw_currency) else None,
+        "salary_period": raw_period.lower() if (has_salary and raw_period) else None,
+        "salary_confirmed": None,
+        "posted_at": _parse_date(payload.get("postedAt")),
+        "closes_on": _parse_date(payload.get("validThrough")),
+        "portuguese_requirement": None,
+    }
+
+
 NORMALIZERS = {
     "radar_emprego": normalize_radar_emprego_job,
+    "okemprego": normalize_okemprego_job,
 }
 
 
@@ -161,9 +234,12 @@ def sync_silver_jobs(source: str) -> SilverSyncResult:
             profession,
             isco_code,
             isco_label,
+            country_code,
             locations,
             work_mode,
             schedule,
+            skills,
+            experience_level,
             summary,
             url,
             is_active,
@@ -183,7 +259,8 @@ def sync_silver_jobs(source: str) -> SilverSyncResult:
         VALUES (
             %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
             %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-            %s, %s, %s, %s, %s, %s, %s, %s, %s
+            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+            %s, %s
         )
         ON CONFLICT (source, external_id) DO UPDATE SET
             title = EXCLUDED.title,
@@ -195,9 +272,12 @@ def sync_silver_jobs(source: str) -> SilverSyncResult:
             profession = EXCLUDED.profession,
             isco_code = EXCLUDED.isco_code,
             isco_label = EXCLUDED.isco_label,
+            country_code = EXCLUDED.country_code,
             locations = EXCLUDED.locations,
             work_mode = EXCLUDED.work_mode,
             schedule = EXCLUDED.schedule,
+            skills = EXCLUDED.skills,
+            experience_level = EXCLUDED.experience_level,
             summary = EXCLUDED.summary,
             url = EXCLUDED.url,
             is_active = EXCLUDED.is_active,
@@ -252,9 +332,12 @@ def sync_silver_jobs(source: str) -> SilverSyncResult:
                         clean["profession"],
                         clean["isco_code"],
                         clean["isco_label"],
+                        clean["country_code"],
                         clean["locations"],
                         clean["work_mode"],
                         clean["schedule"],
+                        clean["skills"],
+                        clean["experience_level"],
                         clean["summary"],
                         clean["url"],
                         clean["is_active"],
