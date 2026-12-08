@@ -4,6 +4,9 @@ from decimal import Decimal, InvalidOperation
 
 from wayfinder_jobs.database import get_connection
 
+import html
+import re
+
 VALID_WORK_MODES = {"remote", "hybrid", "onsite", "unknown"}
 
 
@@ -14,6 +17,14 @@ class SilverSyncResult:
     processed: int
     inserted: int
     updated: int
+
+def _strip_html(value: object) -> str | None:
+    text = _clean_str(value)
+    if not text:
+        return None
+    no_tags = re.sub(r"<[^>]+>", " ", text)
+    collapsed = re.sub(r"\s+", " ", html.unescape(no_tags)).strip()
+    return collapsed or None
 
 
 def _clean_str(value: object) -> str | None:
@@ -174,10 +185,55 @@ def normalize_okemprego_job(payload: dict) -> dict:
         "portuguese_requirement": None,
     }
 
+def normalize_remotive_job(payload: dict) -> dict:
+    """Transform a raw remotive JSONB payload into silver.jobs fields."""
+    title = _clean_str(payload.get("title"))
+    if not title:
+        raise ValueError("Job payload is missing a non-empty 'title' field.")
+
+    raw_location = _clean_str(payload.get("candidate_required_location"))
+    locations = (
+        [part.strip() for part in raw_location.split(",") if part.strip()]
+        if raw_location
+        else []
+    )
+
+    raw_job_type = _clean_str(payload.get("job_type"))
+    schedule = [raw_job_type.replace("_", "-").lower()] if raw_job_type else []
+
+    return {
+        "title": title,
+        "company_name": _clean_str(payload.get("company_name")),
+        "company_external_id": None,
+        "company_kind": None,
+        "area_code": None,
+        "area_label": _clean_str(payload.get("category")),
+        "profession": None,
+        "isco_code": None,
+        "isco_label": None,
+        "country_code": None,
+        "locations": locations,
+        "work_mode": "remote",
+        "schedule": schedule,
+        "skills": _clean_str_list(payload.get("tags")),
+        "experience_level": None,
+        "summary": _strip_html(payload.get("description")),
+        "url": _clean_str(payload.get("url")),
+        "is_active": True,
+        "salary_min": None,
+        "salary_max": None,
+        "salary_currency": None,
+        "salary_period": None,
+        "salary_confirmed": None,
+        "posted_at": _parse_date(payload.get("publication_date")),
+        "closes_on": None,
+        "portuguese_requirement": None,
+    }
 
 NORMALIZERS = {
     "radar_emprego": normalize_radar_emprego_job,
     "okemprego": normalize_okemprego_job,
+    "remotive": normalize_remotive_job
 }
 
 
