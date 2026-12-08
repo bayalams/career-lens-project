@@ -26,11 +26,11 @@ class OkEmpregoConnector:
 
         return response.json()
 
-    def fetch_batch(self, max_pages: int = 4, per_page: int = 50) -> list[dict]:
+    def fetch_batch(self, max_pages: int = 4, limit: int = 50) -> list[dict]:
         all_jobs = []
 
         for page in range(1, max_pages + 1):
-            data = self.fetch_jobs(page=page, per_page=per_page)
+            data = self.fetch_jobs(page=page, per_page=limit)
             jobs = data.get("data", [])
             all_jobs.extend(jobs)
 
