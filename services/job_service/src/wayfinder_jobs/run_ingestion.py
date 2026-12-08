@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 from wayfinder_jobs.connectors.okemprego import OkEmpregoConnector
 from wayfinder_jobs.connectors.radar_emprego import RadarEmpregoConnector
+from wayfinder_jobs.connectors.remotive import RemotiveConnector
 from wayfinder_jobs.ingestion import insert_raw_jobs
 from wayfinder_jobs.monitoring import (
     calculate_allowed_pages,
@@ -26,6 +27,11 @@ SOURCE_CONFIGS = {
         "page_limit": 50,
         "daily_limit": None,
     },
+     "remotive": {
+        "max_pages": 1,
+        "page_limit": 200,
+        "daily_limit": 4,
+    },
 }
 
 logger = logging.getLogger(__name__)
@@ -45,6 +51,8 @@ def _build_connector(source: str) -> tuple[object, tuple[str, ...]]:
         return RadarEmpregoConnector(api_key), (api_key, db_password)
     if source == "okemprego":
         return OkEmpregoConnector(country="PT"), (db_password,)
+    if source == "remotive":
+        return RemotiveConnector(), (db_password,)
     raise ValueError(f"Unsupported source: {source}")
 
 
@@ -91,11 +99,7 @@ def run_source(source: str) -> None:
     )
 
     try:
-        if source == "radar_emprego":
-            jobs = connector.fetch_batch(max_pages=allowed_pages, limit=page_limit)
-        else:
-            jobs = connector.fetch_batch(max_pages=allowed_pages, per_page=page_limit)
-
+        jobs = connector.fetch_batch(max_pages=allowed_pages, limit=page_limit)
         result = insert_raw_jobs(
             source=source,
             jobs=jobs,
