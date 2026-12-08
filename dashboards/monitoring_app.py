@@ -89,12 +89,13 @@ completeness_df = query_df(
     """
 )
 
-radar_quota_df = query_df(
+today_usage_df = query_df(
     """
-    SELECT COALESCE(SUM(requests_used), 0) AS requests_today
+    SELECT source, COALESCE(SUM(requests_used), 0) AS requests_today
     FROM monitoring.v_source_daily_usage
-    WHERE source = 'radar_emprego'
-      AND day_utc = (NOW() AT TIME ZONE 'UTC')::date
+    WHERE day_utc = (NOW() AT TIME ZONE 'UTC')::date
+    GROUP BY source
+    ORDER BY source
     """
 )
 
@@ -104,7 +105,9 @@ col1, col2, col3, col4, col5 = st.columns(5)
 
 unique_bronze = int(overview_df["unique_jobs"].sum()) if not overview_df.empty else 0
 total_silver = int(silver_df["jobs_count"].sum()) if not silver_df.empty else 0
-radar_requests_today = int(radar_quota_df["requests_today"].iloc[0])
+requests_today_total = (
+    int(today_usage_df["requests_today"].sum()) if not today_usage_df.empty else 0
+)
 failed_runs = int(daily_df["failed_runs"].sum()) if not daily_df.empty else 0
 
 valid_durations = runs_df["duration_seconds"].dropna().astype(float)
@@ -112,21 +115,36 @@ avg_runtime = f"{valid_durations.mean():.2f} s" if not valid_durations.empty els
 
 col1.metric("Unique Bronze jobs", f"{unique_bronze:,}")
 col2.metric("Silver jobs", f"{total_silver:,}")
-col3.metric("radar_emprego today (UTC)", f"{radar_requests_today} / 100")
+col3.metric("API calls today (UTC)", f"{requests_today_total:,}")
 col4.metric("Failed runs (all time)", f"{failed_runs}")
 col5.metric("Avg run duration", avg_runtime)
+
+DAILY_LIMITS = {"radar_emprego": 100}
+if not today_usage_df.empty:
+    parts = [
+        f"{row['source']}: {int(row['requests_today'])} / {DAILY_LIMITS[row['source']]}"
+        if row["source"] in DAILY_LIMITS
+        else f"{row['source']}: {int(row['requests_today'])}"
+        for _, row in today_usage_df.iterrows()
+    ]
+    st.caption("Today (UTC) by source — " + "  |  ".join(parts))
 
 # --- Section 2: Daily activity & quota ---
 st.subheader("2 · Daily ingestion & API usage")
 left, right = st.columns(2)
 
+if not daily_df.empty:
+    daily_plot = daily_df.copy()
+    daily_plot["day_label"] = daily_plot["day_utc"].astype(str)
+
 with left:
     st.markdown("**Records inserted vs. skipped per day (UTC)**")
     if not daily_df.empty:
         chart_records = (
-            daily_df.groupby("day_utc")[["records_inserted", "records_skipped"]]
+            daily_plot.groupby("day_label")[["records_inserted", "records_skipped"]]
             .sum()
             .astype(int)
+            .rename(columns={"records_inserted": "Inserted", "records_skipped": "Skipped"})
         )
         st.bar_chart(chart_records)
     else:
@@ -136,8 +154,8 @@ with right:
     st.markdown("**API requests used per day (UTC)**")
     if not daily_df.empty:
         chart_requests = (
-            daily_df.pivot_table(
-                index="day_utc",
+            daily_plot.pivot_table(
+                index="day_label",
                 columns="source",
                 values="requests_used",
                 aggfunc="sum",
@@ -159,7 +177,26 @@ with left:
 
 with right:
     st.markdown("**Silver jobs by source, country & work mode**")
-    st.dataframe(silver_df, use_container_width=True, hide_index=True)
+    if not silver_df.empty:
+        silver_sources = ["All sources"] + sorted(silver_df["source"].unique().tolist())
+        selected_silver_source = st.selectbox(
+            "Filter Silver by source",
+            silver_sources,
+            key="silver_source_filter",
+        )
+        if selected_silver_source == "All sources":
+            silver_display = (
+                silver_df.groupby(["country_code", "work_mode"], as_index=False)["jobs_count"]
+                .sum()
+                .sort_values("jobs_count", ascending=False)
+            )
+        else:
+            silver_display = silver_df[silver_df["source"] == selected_silver_source][
+                ["country_code", "work_mode", "jobs_count"]
+            ]
+        st.dataframe(silver_display, use_container_width=True, hide_index=True)
+    else:
+        st.info("No Silver jobs synced yet.")
 
 # --- Section 4: Field completeness (per source) ---
 st.subheader("4 · Bronze field completeness (%)")
