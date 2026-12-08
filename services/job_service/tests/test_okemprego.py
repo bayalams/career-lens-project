@@ -92,7 +92,7 @@ def test_okemprego_connector_stops_when_no_next_link(monkeypatch):
 
     monkeypatch.setattr(connector.session, "get", fake_get)
 
-    jobs = connector.fetch_batch(max_pages=4, per_page=50)
+    jobs = connector.fetch_batch(max_pages=4, limit=50)
 
     assert [job["id"] for job in jobs] == ["1", "2"]
     assert connector.requests_made == 2
@@ -121,6 +121,6 @@ def test_okemprego_connector_counts_failed_page(monkeypatch):
     monkeypatch.setattr(connector.session, "get", fake_get)
 
     with pytest.raises(requests.HTTPError):
-        connector.fetch_batch(max_pages=4, per_page=50)
+        connector.fetch_batch(max_pages=4, limit=50)
 
     assert connector.requests_made == 2
